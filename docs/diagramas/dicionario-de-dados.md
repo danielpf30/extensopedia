@@ -1,6 +1,6 @@
 # Dicionário de dados — Extensopédia (Protótipo Sprint 3)
 
-> Revisão da issue **#47** sobre o rascunho da issue #19, alinhada ao protótipo da **Sprint 3**. Diagrama em [der.md](der.md).
+> Revisão da issue **#47** (referência oficial da **Sprint 3**). O dicionário completo anterior da issue #19 foi preservado em [dicionario-de-dados-historico.md](dicionario-de-dados-historico.md). Diagrama em [der.md](der.md).
 > Coluna **Nulo?**: `N` = obrigatório (`NOT NULL`), `S` = opcional.
 > Todas as entidades principais (`escolas`, `ies`, `demandas`, `projetos`, `solicitacoes_parceria`) possuem `criado_em timestamptz NOT NULL DEFAULT now()` e `atualizado_em timestamptz NOT NULL DEFAULT now()`.
 

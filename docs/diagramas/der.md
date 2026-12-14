@@ -1,6 +1,6 @@
 # DER — Modelo de dados do Extensopédia (Protótipo Sprint 3)
 
-> Revisão da issue **#47** sobre o rascunho original da issue #19, adaptada ao escopo do protótipo da **Sprint 3 (fluxo Escola–IES sem autenticação)**. Especificação completa de colunas e regras em [dicionario-de-dados.md](dicionario-de-dados.md).
+> Revisão da issue **#47** (referência oficial da **Sprint 3 — fluxo Escola–IES sem autenticação**). O modelo completo anterior da issue #19 foi preservado em [der-historico.md](der-historico.md). Especificação completa de colunas e regras em [dicionario-de-dados.md](dicionario-de-dados.md).
 
 ## Escopo e decisões desta revisão
 
