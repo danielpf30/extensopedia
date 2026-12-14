@@ -67,14 +67,14 @@ O PostgreSQL é inicializado com separação clara de responsabilidades:
 
 ## Comandos do Banco de Dados
 
-Os comandos a seguir podem ser executados a partir da raiz do projeto (com `-f infra/docker-compose.yml` ou `make`) ou entrando na pasta `infra/`:
+Os comandos a seguir podem ser executados a partir da raiz do projeto (com `-f infra/docker/docker-compose.yml` ou `make`):
 
 ### 1. Subir o banco de dados
 
 Para iniciar o container do PostgreSQL em segundo plano:
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker/docker-compose.yml up -d
 # ou:
 make db-up
 ```
@@ -84,7 +84,7 @@ make db-up
 Para verificar se o container está em execução e saudável (*healthy*):
 
 ```bash
-docker compose -f infra/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml ps
 # ou:
 make db-status
 ```
@@ -94,7 +94,7 @@ make db-status
 Para acompanhar os logs do serviço em tempo real:
 
 ```bash
-docker compose -f infra/docker-compose.yml logs -f postgres
+docker compose -f infra/docker/docker-compose.yml logs -f postgres
 # ou:
 make db-logs
 ```
@@ -104,19 +104,19 @@ make db-logs
 Para testar como usuário administrador:
 
 ```bash
-docker compose -f infra/docker-compose.yml exec postgres psql -U extensopedia_admin -d extensopedia
+docker compose -f infra/docker/docker-compose.yml exec postgres psql -U extensopedia_admin -d extensopedia
 ```
 
 Para testar como usuário de migrations:
 
 ```bash
-docker compose -f infra/docker-compose.yml exec postgres psql -U extensopedia_owner -d extensopedia
+docker compose -f infra/docker/docker-compose.yml exec postgres psql -U extensopedia_owner -d extensopedia
 ```
 
 Para testar como usuário da aplicação (validando menor privilégio):
 
 ```bash
-docker compose -f infra/docker-compose.yml exec postgres psql -U extensopedia_app -d extensopedia
+docker compose -f infra/docker/docker-compose.yml exec postgres psql -U extensopedia_app -d extensopedia
 ```
 
 ### 5. Validar o princípio do menor privilégio
@@ -151,7 +151,7 @@ ALTER TABLE teste ADD COLUMN descricao TEXT;
 Para pausar/parar a execução mantendo os containers e os dados preservados:
 
 ```bash
-docker compose -f infra/docker-compose.yml down
+docker compose -f infra/docker/docker-compose.yml down
 # ou:
 make db-down
 ```
@@ -161,7 +161,7 @@ make db-down
 Para remover todos os containers e apagar o volume persistido (limpeza completa para recriação do zero com novo init):
 
 ```bash
-docker compose -f infra/docker-compose.yml down -v && docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker/docker-compose.yml down -v && docker compose -f infra/docker/docker-compose.yml up -d
 # ou:
 make db-reset
 ```

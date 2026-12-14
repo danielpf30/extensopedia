@@ -12,7 +12,7 @@ services:
       - "-c"
       - "timezone=UTC"
     env_file:
-      - path: .env
+      - path: ../.env
         required: false
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-extensopedia_admin}
@@ -29,7 +29,7 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ../db/init:/docker-entrypoint-initdb.d:ro
     networks:
       - extensopedia-network
     healthcheck:
