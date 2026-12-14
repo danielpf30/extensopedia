@@ -21,17 +21,17 @@ generate-secrets:
 	python scripts/generate-passwords.py --env-file infra/.env
 
 db-up:
-	docker compose -f infra/docker-compose.yml up -d
+	docker compose -f infra/docker/docker-compose.yml up -d
 
 db-down:
-	docker compose -f infra/docker-compose.yml down
+	docker compose -f infra/docker/docker-compose.yml down
 
 db-status:
-	docker compose -f infra/docker-compose.yml ps
+	docker compose -f infra/docker/docker-compose.yml ps
 
 db-logs:
-	docker compose -f infra/docker-compose.yml logs -f postgres
+	docker compose -f infra/docker/docker-compose.yml logs -f postgres
 
 db-reset:
-	docker compose -f infra/docker-compose.yml down -v
-	docker compose -f infra/docker-compose.yml up -d
+	docker compose -f infra/docker/docker-compose.yml down -v
+	docker compose -f infra/docker/docker-compose.yml up -d

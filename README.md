@@ -56,7 +56,7 @@ python scripts/generate-passwords.py --env-file infra/.env
 Para iniciar o banco de dados localmente via Docker Compose:
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker/docker-compose.yml up -d
 # ou usando o Makefile:
 make db-up
 ```
@@ -64,7 +64,7 @@ make db-up
 Para verificar o status e integridade (*healthcheck*):
 
 ```bash
-docker compose -f infra/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml ps
 # ou:
 make db-status
 ```
@@ -72,7 +72,7 @@ make db-status
 Para parar o banco de dados:
 
 ```bash
-docker compose -f infra/docker-compose.yml down
+docker compose -f infra/docker/docker-compose.yml down
 # ou:
 make db-down
 ```
@@ -80,7 +80,7 @@ make db-down
 Para resetar o banco de dados (apagando os volumes persistidos e recriando):
 
 ```bash
-docker compose -f infra/docker-compose.yml down -v && docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker/docker-compose.yml down -v && docker compose -f infra/docker/docker-compose.yml up -d
 # ou:
 make db-reset
 ```
