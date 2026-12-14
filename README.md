@@ -41,6 +41,19 @@ backend, frontend, autenticação e implantação.
 
 ## Como subir o ambiente
 
+### Iniciar tudo no Windows
+
+No PowerShell, a partir da raiz do repositório, execute:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\iniciar-ambiente.ps1
+```
+
+O script cria `infra/.env` com senhas seguras se o arquivo ainda não existir,
+sobe o PostgreSQL, aplica as migrations, instala as dependências do frontend e
+abre o backend e o frontend em terminais separados. Para acessar, use
+`http://localhost:5173`.
+
 ### Configuração de variáveis e segredos
 
 Antes de iniciar os serviços pela primeira vez, gere o arquivo de variáveis de ambiente com senhas fortes criptograficamente:
