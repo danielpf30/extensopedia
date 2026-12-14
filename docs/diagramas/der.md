@@ -5,8 +5,8 @@
 ## Escopo e decisões desta revisão
 
 - **Sem login/autenticação:** foram removidas as tabelas `usuarios`, `perfis` e `tokens_redefinicao_senha`, bem como referências de autoria/atribuição (`cadastrada_por`, `criado_por`, `assumida_por`). A seleção de Escola ou IES na interface identifica apenas o vínculo de contexto da navegação.
-- **Entidades centrais da Sprint 3:** `escolas`, `ies`, `demandas`, `projetos` e `solicitacoes_parceria`.
-- **Derivação de vínculo na parceria:** `solicitacoes_parceria` referencia apenas `demanda_id` e `projeto_id`. A escola relacionada é obtida via `demandas.escola_id`, e a IES relacionada via `projetos.ies_id`.
+- **Entidades centrais da Sprint 3:** `escolas`, `ies`, `demandas`, `projetos_extensao` e `solicitacoes_parceria`.
+- **Derivação de vínculo na parceria:** `solicitacoes_parceria` referencia apenas `projeto_id` e `demanda_id`. A escola relacionada é obtida via `demandas.escola_id`, e a IES relacionada via `projetos_extensao.ies_id`.
 - **Módulos adiados (fora do protótipo da Sprint 3):** `anexos_demanda`, `projeto_colaboradores`, `cronograma_atividades`, `itens_orcamento`, `candidaturas` (substituída por `solicitacoes_parceria`), `mensagens`, `reunioes`, `feedbacks`, `notificacoes`, `configuracoes` e `audit_log`.
 
 ## Convenções
@@ -23,7 +23,7 @@
 |---|---|---|
 | Localidades e domínios | `estados`, `cidades`, `tipos_escola`, `dependencias_administrativas`, `areas_tematicas`, `subareas`, `tipos_atividade`, `prioridades`, `status_demanda`, `status_projeto`, `status_solicitacao` | #46 |
 | Escolas e demandas | `escolas`, `demandas` | #48 |
-| IES, projetos e solicitações | `ies`, `projetos`, `solicitacoes_parceria` | #49 |
+| IES, projetos e solicitações | `ies`, `projetos_extensao`, `solicitacoes_parceria` | #49 |
 | Dados de demonstração | Seeds fictícios de todas as entidades e domínios | #50 |
 
 ## Diagrama entidade-relacionamento
@@ -34,6 +34,7 @@ erDiagram
     CIDADES ||--o{ ESCOLAS : localiza
     CIDADES ||--o{ IES : localiza
     CIDADES |o--o{ DEMANDAS : executa_em
+    CIDADES |o--o{ PROJETOS_EXTENSAO : atua_em
 
     TIPOS_ESCOLA ||--o{ ESCOLAS : classifica
     DEPENDENCIAS_ADMINISTRATIVAS ||--o{ ESCOLAS : classifica
@@ -45,13 +46,13 @@ erDiagram
     TIPOS_ATIVIDADE ||--o{ DEMANDAS : classifica
 
     AREAS_TEMATICAS ||--o{ SUBAREAS : possui
-    AREAS_TEMATICAS ||--o{ PROJETOS : classifica
-    SUBAREAS |o--o{ PROJETOS : detalha
-    IES ||--o{ PROJETOS : oferta
-    STATUS_PROJETO ||--o{ PROJETOS : situa
+    AREAS_TEMATICAS ||--o{ PROJETOS_EXTENSAO : classifica
+    TIPOS_ATIVIDADE ||--o{ PROJETOS_EXTENSAO : classifica
+    IES ||--o{ PROJETOS_EXTENSAO : oferta
+    STATUS_PROJETO ||--o{ PROJETOS_EXTENSAO : situa
 
     DEMANDAS ||--o{ SOLICITACOES_PARCERIA : origina
-    PROJETOS ||--o{ SOLICITACOES_PARCERIA : vincula
+    PROJETOS_EXTENSAO ||--o{ SOLICITACOES_PARCERIA : vincula
     STATUS_SOLICITACAO ||--o{ SOLICITACOES_PARCERIA : situa
 
     ESTADOS {
@@ -115,40 +116,32 @@ erDiagram
         timestamptz criado_em
         timestamptz atualizado_em
     }
-    PROJETOS {
+    PROJETOS_EXTENSAO {
         bigint id PK
         bigint ies_id FK
         varchar titulo
-        text resumo
-        varchar coordenador_nome
-        varchar coordenador_email
-        varchar curso
-        int carga_horaria
-        int vagas
-        boolean possui_vinculo_curricular
-        varchar disciplina
+        text descricao
         smallint area_id FK
-        smallint subarea_id FK
-        text justificativa
+        smallint tipo_atividade_id FK
         text objetivos
-        text metodologia
-        text recursos
+        varchar publico_alvo
+        int vagas_escolas
+        int cidade_id FK
         date data_inicio
         date data_fim
+        varchar coordenador_nome
+        varchar coordenador_email
+        varchar coordenador_telefone
         smallint status_id FK
-        boolean destaque
-        varchar imagem_url
-        timestamptz publicado_em
         timestamptz criado_em
         timestamptz atualizado_em
     }
     SOLICITACOES_PARCERIA {
         bigint id PK
-        bigint demanda_id FK
         bigint projeto_id FK
-        varchar solicitante_tipo
+        bigint demanda_id FK
+        text mensagem
         smallint status_id FK
-        text observacao
         timestamptz respondida_em
         timestamptz criado_em
         timestamptz atualizado_em
@@ -201,9 +194,7 @@ stateDiagram-v2
 | Cidade única por estado | `cidades` | `UNIQUE (estado_id, nome)` |
 | Código IBGE único de 7 dígitos (quando informado) | `cidades.codigo_ibge` | `UNIQUE` + `CHECK (codigo_ibge IS NULL OR codigo_ibge ~ '^[0-9]{7}$')` |
 | INEP único de 8 dígitos | `escolas.inep` | `UNIQUE` + `CHECK (inep ~ '^[0-9]{8}$')` |
-| Valores não negativos / positivos | `escolas.numero_alunos`, `demandas.quantidade_publico`, `projetos.carga_horaria`, `projetos.vagas` | `CHECK (numero_alunos >= 0)`, `CHECK (quantidade_publico > 0)`, `CHECK (carga_horaria > 0)`, `CHECK (vagas >= 0)` |
+| Valores não negativos / positivos | `escolas.numero_alunos`, `demandas.quantidade_publico`, `projetos_extensao.vagas_escolas` | `CHECK (numero_alunos >= 0)`, `CHECK (quantidade_publico > 0)`, `CHECK (vagas_escolas IS NULL OR vagas_escolas > 0)` |
 | Cronologia de demanda | `demandas` | `CHECK (concluida_em IS NULL OR assumida_em IS NULL OR concluida_em >= assumida_em)` |
-| Cronologia de projeto | `projetos` | `CHECK (data_fim IS NULL OR data_inicio IS NULL OR data_fim >= data_inicio)` |
-| Disciplina obrigatória com vínculo curricular | `projetos` | `CHECK (NOT possui_vinculo_curricular OR disciplina IS NOT NULL)` |
-| Origem válida da solicitação | `solicitacoes_parceria.solicitante_tipo` | `CHECK (solicitante_tipo IN ('ESCOLA', 'IES'))` |
-| Parceria única entre demanda e projeto | `solicitacoes_parceria` | `UNIQUE (demanda_id, projeto_id)` |
+| Cronologia de projeto | `projetos_extensao` | `CHECK (data_fim IS NULL OR data_inicio IS NULL OR data_fim >= data_inicio)` |
+| Parceria única entre projeto e demanda | `solicitacoes_parceria` | `UNIQUE (projeto_id, demanda_id)` |
