@@ -5,13 +5,36 @@ export interface Institution {
   state: string;
 }
 
+export interface CatalogOption {
+  id: number;
+  code: string;
+  name: string;
+}
+
+export interface CatalogCity {
+  id: number;
+  name: string;
+  state: string;
+}
+
+export interface Catalogs {
+  areas: CatalogOption[];
+  activityTypes: CatalogOption[];
+  priorities: CatalogOption[];
+  cities: CatalogCity[];
+}
+
 export interface Demand {
   id: string;
   schoolId: string;
   schoolName: string;
   title: string;
   description: string;
+  areaId: number;
   area: string;
+  cityId: number;
+  city: string;
+  state: string;
   audience: string;
   priority: string;
   status: string;
@@ -21,9 +44,10 @@ export interface NewDemand {
   schoolId: string;
   title: string;
   description: string;
-  area: string;
+  areaId: number;
+  activityTypeId: number;
   audience: string;
-  priority: string;
+  priorityId: number;
 }
 
 export interface Project {
@@ -32,6 +56,7 @@ export interface Project {
   iesName: string;
   title: string;
   description: string;
+  areaId: number;
   area: string;
   status: string;
 }
@@ -40,7 +65,9 @@ export interface NewProject {
   iesId: string;
   title: string;
   description: string;
-  area: string;
+  areaId: number;
+  activityTypeId: number;
+  coordinatorName: string;
 }
 
 export interface PartnershipRequest {
@@ -52,204 +79,260 @@ export interface PartnershipRequest {
   iesId: string;
   iesName: string;
   projectTitle: string;
-  status: "PENDING" | "ACCEPTED" | "DECLINED";
+  status: "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED";
 }
 
-const schools: Institution[] = [
-  { id: "school-1", name: "Escola Municipal Modelo de Cajazeiras", city: "Cajazeiras", state: "PB" },
-  { id: "school-2", name: "Escola Estadual Modelo de Sousa", city: "Sousa", state: "PB" },
-  { id: "school-3", name: "Escola Municipal do Vale do Piancó", city: "Pombal", state: "PB" },
-];
+interface ApiInstitution {
+  id: number;
+  nome: string;
+  cidade: string;
+  uf: string;
+}
 
-const iesInstitutions: Institution[] = [
-  { id: "ies-1", name: "UFCG — Centro de Formação de Professores", city: "Cajazeiras", state: "PB" },
-  { id: "ies-2", name: "IFPB — Campus Sousa", city: "Sousa", state: "PB" },
-  { id: "ies-3", name: "IFPB — Campus Cajazeiras", city: "Cajazeiras", state: "PB" },
-  { id: "ies-4", name: "UFCG — Centro de Ciências Jurídicas e Sociais", city: "Sousa", state: "PB" },
-];
+interface ApiDemand {
+  id: number;
+  escolaId: number;
+  escolaNome: string;
+  titulo: string;
+  descricao: string;
+  areaId: number;
+  areaNome: string;
+  cidadeId: number;
+  cidadeNome: string;
+  uf: string;
+  publicoAlvo: string | null;
+  prioridadeNome: string;
+  statusNome: string;
+}
 
-let demands: Demand[] = [
-  {
-    id: "demand-1",
-    schoolId: "school-1",
-    schoolName: "Escola Municipal Modelo de Cajazeiras",
-    title: "Convivência com o semiárido e uso consciente da água",
-    description: "A escola busca oficinas e atividades educativas sobre preservação da água e soluções sustentáveis para a região.",
-    area: "Meio ambiente",
-    audience: "Estudantes e educadores",
-    priority: "Alta",
-    status: "Pendente",
-  },
-  {
-    id: "demand-2",
-    schoolId: "school-1",
-    schoolName: "Escola Municipal Modelo de Cajazeiras",
-    title: "Oficinas de tecnologia e inclusão digital",
-    description: "Atividades introdutórias de informática e programação para ampliar o acesso dos estudantes às ferramentas digitais.",
-    area: "Tecnologia",
-    audience: "Estudantes do ensino fundamental",
-    priority: "Média",
-    status: "Pendente",
-  },
-  {
-    id: "demand-3",
-    schoolId: "school-2",
-    schoolName: "Escola Estadual Modelo de Sousa",
-    title: "Memória, cultura e patrimônio do sertão",
-    description: "Projeto para registrar histórias da comunidade e valorizar a cultura e o patrimônio local.",
-    area: "Cultura",
-    audience: "Estudantes, famílias e comunidade",
-    priority: "Média",
-    status: "Pendente",
-  },
-  {
-    id: "demand-4",
-    schoolId: "school-3",
-    schoolName: "Escola Municipal do Vale do Piancó",
-    title: "Horta escolar e alimentação saudável",
-    description: "Apoio para planejar uma horta pedagógica e atividades sobre alimentação e produção local.",
-    area: "Saúde e alimentação",
-    audience: "Estudantes e comunidade escolar",
-    priority: "Baixa",
-    status: "Pendente",
-  },
-];
+interface ApiProject {
+  id: number;
+  iesId: number;
+  iesNome: string;
+  titulo: string;
+  descricao: string;
+  areaId: number;
+  areaNome: string;
+  statusNome: string;
+}
 
-let projects: Project[] = [
-  {
-    id: "project-1",
-    iesId: "ies-1",
-    iesName: "UFCG — Centro de Formação de Professores",
-    title: "Água, ciência e comunidade no semiárido",
-    description: "Ações de educação ambiental e experimentação científica sobre água e sustentabilidade junto às escolas da região.",
-    area: "Meio ambiente",
-    status: "Ativo",
-  },
-  {
-    id: "project-2",
-    iesId: "ies-2",
-    iesName: "IFPB — Campus Sousa",
-    title: "Tecnologia e inovação nas escolas do sertão",
-    description: "Oficinas de inclusão digital, programação e criação de soluções para desafios da comunidade.",
-    area: "Tecnologia",
-    status: "Ativo",
-  },
-  {
-    id: "project-3",
-    iesId: "ies-4",
-    iesName: "UFCG — Centro de Ciências Jurídicas e Sociais",
-    title: "Cidadania e memória sertaneja",
-    description: "Projeto de extensão para aproximar estudantes, escolas e comunidade por meio de ações de cidadania e valorização da memória local.",
-    area: "Cultura e cidadania",
-    status: "Ativo",
-  },
-];
+interface ApiPartnershipRequest {
+  id: number;
+  demandaId: number;
+  demandaTitulo: string;
+  escolaId: number;
+  escolaNome: string;
+  iesId: number;
+  iesNome: string;
+  projetoTitulo: string;
+  statusCodigo: string;
+}
 
-let partnershipRequests: PartnershipRequest[] = [
-  {
-    id: "request-1",
-    demandId: "demand-1",
-    demandTitle: "Convivência com o semiárido e uso consciente da água",
-    schoolId: "school-1",
-    schoolName: "Escola Municipal Modelo de Cajazeiras",
-    iesId: "ies-1",
-    iesName: "UFCG — Centro de Formação de Professores",
-    projectTitle: "Água, ciência e comunidade no semiárido",
-    status: "PENDING",
-  },
-];
+interface ApiCatalogs {
+  areas: { id: number; codigo: string; nome: string }[];
+  tiposAtividade: { id: number; codigo: string; nome: string }[];
+  prioridades: { id: number; codigo: string; nome: string }[];
+  cidades: { id: number; nome: string; uf: string }[];
+}
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
+
+function errorMessage(body: unknown, fallback: string) {
+  if (typeof body === "string" && body.trim()) return body;
+  if (body && typeof body === "object") {
+    const details = body as Record<string, unknown>;
+    for (const key of ["detail", "message", "title", "error"]) {
+      if (typeof details[key] === "string" && details[key]) return details[key];
+    }
+  }
+  return fallback;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      Accept: "application/json",
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...init?.headers,
+    },
+  });
+  const text = await response.text();
+  let body: unknown;
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = text;
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(errorMessage(body, `A API respondeu com o status ${response.status}.`));
+  }
+  return body as T;
+}
 
 function normalize(value: string) {
   return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
 }
 
+function mapDemand(item: ApiDemand): Demand {
+  return {
+    id: String(item.id),
+    schoolId: String(item.escolaId),
+    schoolName: item.escolaNome,
+    title: item.titulo,
+    description: item.descricao,
+    areaId: item.areaId,
+    area: item.areaNome,
+    cityId: item.cidadeId,
+    city: item.cidadeNome,
+    state: item.uf,
+    audience: item.publicoAlvo || "Não informado",
+    priority: item.prioridadeNome,
+    status: item.statusNome,
+  };
+}
+
+function mapProject(item: ApiProject): Project {
+  return {
+    id: String(item.id),
+    iesId: String(item.iesId),
+    iesName: item.iesNome,
+    title: item.titulo,
+    description: item.descricao,
+    areaId: item.areaId,
+    area: item.areaNome,
+    status: item.statusNome,
+  };
+}
+
+function mapRequest(item: ApiPartnershipRequest): PartnershipRequest {
+  const statuses: Record<string, PartnershipRequest["status"]> = {
+    PENDENTE: "PENDING",
+    PENDING: "PENDING",
+    ACEITA: "ACCEPTED",
+    ACCEPTED: "ACCEPTED",
+    RECUSADA: "DECLINED",
+    DECLINED: "DECLINED",
+    CANCELADA: "CANCELLED",
+    CANCELLED: "CANCELLED",
+  };
+  const status = statuses[item.statusCodigo.toUpperCase()];
+  if (!status) throw new Error(`Status de solicitação não reconhecido: ${item.statusCodigo}`);
+  return {
+    id: String(item.id),
+    demandId: String(item.demandaId),
+    demandTitle: item.demandaTitulo,
+    schoolId: String(item.escolaId),
+    schoolName: item.escolaNome,
+    iesId: String(item.iesId),
+    iesName: item.iesNome,
+    projectTitle: item.projetoTitulo,
+    status,
+  };
+}
+
+function toQuery(values: Record<string, string | undefined>) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (value) params.set(key, value);
+  }
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
 export const api = {
-  schools: async () => [...schools],
-  ies: async () => [...iesInstitutions],
-  demands: async (schoolId?: string, search?: string, area?: string, city?: string) =>
-    demands.filter((demand) => {
-      const matchesSchool = !schoolId || demand.schoolId === schoolId;
-      const school = schools.find((item) => item.id === demand.schoolId);
-      const haystack = normalize(
-        `${demand.title} ${demand.description} ${demand.area} ${demand.schoolName}`,
-      );
-      return matchesSchool
-        && (!search || haystack.includes(normalize(search)))
-        && (!area || demand.area === area)
-        && (!city || school?.city === city);
-    }),
-  projects: async (search?: string, area?: string) =>
-    projects.filter((project) =>
-      (!search || normalize(`${project.title} ${project.description} ${project.area}`).includes(normalize(search)))
-      && (!area || project.area === area),
-    ),
-  createDemand: async (input: NewDemand) => {
-    const school = schools.find((item) => item.id === input.schoolId);
-    if (!school) throw new Error("Escola não encontrada.");
-    const demand: Demand = {
-      id: crypto.randomUUID(),
-      schoolId: school.id,
-      schoolName: school.name,
-      title: input.title,
-      description: input.description,
-      area: input.area,
-      audience: input.audience,
-      priority: input.priority,
-      status: "Pendente",
+  catalogs: async (): Promise<Catalogs> => {
+    const result = await request<ApiCatalogs>("/catalogos");
+    return {
+      areas: result.areas.map(({ id, codigo, nome }) => ({ id, code: codigo, name: nome })),
+      activityTypes: result.tiposAtividade.map(({ id, codigo, nome }) => ({ id, code: codigo, name: nome })),
+      priorities: result.prioridades.map(({ id, codigo, nome }) => ({ id, code: codigo, name: nome })),
+      cities: result.cidades.map(({ id, nome, uf }) => ({ id, name: nome, state: uf })),
     };
-    demands = [...demands, demand];
-    return { ...demand };
+  },
+  schools: async (): Promise<Institution[]> =>
+    (await request<ApiInstitution[]>("/escolas")).map((item) => ({
+      id: String(item.id),
+      name: item.nome,
+      city: item.cidade,
+      state: item.uf,
+    })),
+  ies: async (): Promise<Institution[]> =>
+    (await request<ApiInstitution[]>("/ies")).map((item) => ({
+      id: String(item.id),
+      name: item.nome,
+      city: item.cidade,
+      state: item.uf,
+    })),
+  demands: async (schoolId?: string, search?: string, areaId?: string, cityId?: string) => {
+    const items = (await request<ApiDemand[]>(
+      `/demandas${toQuery({ areaId, cidadeId: cityId })}`,
+    )).map(mapDemand);
+    return items.filter((demand) => {
+      const matchesSchool = !schoolId || demand.schoolId === schoolId;
+      const haystack = normalize(`${demand.title} ${demand.description} ${demand.area} ${demand.schoolName}`);
+      return matchesSchool && (!search || haystack.includes(normalize(search)));
+    });
+  },
+  projects: async (search?: string, areaId?: string) => {
+    const items = (await request<ApiProject[]>("/projetos")).map(mapProject);
+    return items.filter((project) =>
+      (!search || normalize(`${project.title} ${project.description} ${project.area}`).includes(normalize(search)))
+      && (!areaId || String(project.areaId) === areaId),
+    );
+  },
+  createDemand: async (input: NewDemand) => {
+    const item = await request<ApiDemand>("/demandas", {
+      method: "POST",
+      body: JSON.stringify({
+        escolaId: Number(input.schoolId),
+        titulo: input.title,
+        descricao: input.description,
+        areaId: input.areaId,
+        tipoAtividadeId: input.activityTypeId,
+        publicoAlvo: input.audience,
+        prioridadeId: input.priorityId,
+      }),
+    });
+    return mapDemand(item);
   },
   createProject: async (input: NewProject) => {
-    const ies = iesInstitutions.find((item) => item.id === input.iesId);
-    if (!ies) throw new Error("Instituição não encontrada.");
-    const project: Project = {
-      id: crypto.randomUUID(),
-      iesId: ies.id,
-      iesName: ies.name,
-      title: input.title,
-      description: input.description,
-      area: input.area,
-      status: "Em análise",
-    };
-    projects = [...projects, project];
-    return { ...project };
+    const item = await request<ApiProject>("/projetos", {
+      method: "POST",
+      body: JSON.stringify({
+        iesId: Number(input.iesId),
+        titulo: input.title,
+        descricao: input.description,
+        areaId: input.areaId,
+        tipoAtividadeId: input.activityTypeId,
+        coordenadorNome: input.coordinatorName,
+      }),
+    });
+    return mapProject(item);
   },
   requests: async (schoolId: string) =>
-    partnershipRequests.filter((item) => item.schoolId === schoolId).map((item) => ({ ...item })),
+    (await request<ApiPartnershipRequest[]>(
+      `/solicitacoes-parceria${toQuery({ escolaId: schoolId })}`,
+    )).map(mapRequest),
   requestsForIes: async (iesId: string) =>
-    partnershipRequests.filter((item) => item.iesId === iesId).map((item) => ({ ...item })),
-  createRequest: async (demandId: string, iesId: string) => {
-    const demand = demands.find((item) => item.id === demandId);
-    const ies = iesInstitutions.find((item) => item.id === iesId);
-    if (!demand || !ies) throw new Error("Não foi possível localizar a demanda ou a instituição.");
-    if (partnershipRequests.some((item) =>
-      item.demandId === demandId && item.iesId === iesId && item.status === "PENDING",
-    )) {
-      throw new Error("Já existe uma solicitação pendente para esta demanda.");
-    }
-
-    const request: PartnershipRequest = {
-      id: crypto.randomUUID(),
-      demandId: demand.id,
-      demandTitle: demand.title,
-      schoolId: demand.schoolId,
-      schoolName: demand.schoolName,
-      iesId: ies.id,
-      iesName: ies.name,
-      projectTitle: "",
-      status: "PENDING",
-    };
-    partnershipRequests = [...partnershipRequests, request];
-    return { ...request };
+    (await request<ApiPartnershipRequest[]>("/solicitacoes-parceria"))
+      .map(mapRequest)
+      .filter((item) => item.iesId === iesId),
+  createRequest: async (demandId: string, projectId: string) => {
+    const item = await request<ApiPartnershipRequest>("/solicitacoes-parceria", {
+      method: "POST",
+      body: JSON.stringify({ demandaId: Number(demandId), projetoId: Number(projectId) }),
+    });
+    return mapRequest(item);
   },
   respondToRequest: async (id: string, status: "ACCEPTED" | "DECLINED") => {
-    const current = partnershipRequests.find((item) => item.id === id);
-    if (!current) throw new Error("Solicitação não encontrada.");
-    if (current.status !== "PENDING") throw new Error("Esta solicitação já foi respondida.");
-    partnershipRequests = partnershipRequests.map((item) =>
-      item.id === id ? { ...item, status } : item,
-    );
-    return { ...partnershipRequests.find((item) => item.id === id)! };
+    const item = await request<ApiPartnershipRequest>(`/solicitacoes-parceria/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ statusCodigo: status === "ACCEPTED" ? "ACEITA" : "RECUSADA" }),
+    });
+    return mapRequest(item);
   },
 };

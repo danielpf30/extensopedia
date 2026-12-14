@@ -1,17 +1,31 @@
 # Frontend
 
-Aplicação React + TypeScript do protótipo Extensopedia. As áreas de Escola e IES
-usam dados locais de demonstração e não dependem de uma API.
+Aplicação React + TypeScript integrada à API Spring Boot. Escolas, IES,
+catálogos, demandas, projetos e solicitações são carregados e persistidos pelo
+backend/PostgreSQL.
 
-## Executar
+## Executar localmente
 
-```bash
-npm install
-npm run dev
-```
+1. Inicie o PostgreSQL e aplique as migrations conforme o [README da raiz](../README.md).
+2. Na raiz do projeto, inicie o backend na porta `8080`, informando as credenciais
+   de aplicação configuradas em `infra/.env`:
 
-Para gerar a versão de produção, execute `npm run build`.
+   ```powershell
+   $env:DB_URL = "jdbc:postgresql://localhost:5432/extensopedia"
+   $env:DB_USER = "extensopedia_app"
+   $env:DB_PASSWORD = "<DB_APP_PASSWORD de infra/.env>"
+   .\backend\mvnw.cmd -f backend\pom.xml spring-boot:run
+   ```
 
-As rotas públicas disponíveis são `/`, `/escola` e `/ies`. Não há login neste
-protótipo; solicitações e respostas são mantidas somente em memória durante a
-sessão do navegador.
+3. Em outro terminal:
+
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+O Vite encaminha `/api` para `http://localhost:8080`. Para outra URL, defina
+`VITE_API_URL` no ambiente do frontend ou em `frontend/.env.local`.
+
+Para validar a versão de produção, execute `npm run build`.
