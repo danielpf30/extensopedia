@@ -121,7 +121,8 @@ def main() -> int:
     )
 
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    target_path.write_text(content, encoding="utf-8")
+    with target_path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(content)
 
     print(f"SUCESSO: Arquivo '{target_path}' gerado com senhas seguras.")
     print("Credenciais configuradas:")

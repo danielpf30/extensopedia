@@ -41,6 +41,19 @@ backend, frontend, autenticação e implantação.
 
 ## Como subir o ambiente
 
+### Iniciar tudo no Windows
+
+No PowerShell, a partir da raiz do repositório, execute:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\iniciar-ambiente.ps1
+```
+
+O script cria `infra/.env` com senhas seguras se o arquivo ainda não existir,
+sobe o PostgreSQL, aplica as migrations, instala as dependências do frontend e
+abre o backend e o frontend em terminais separados. Para acessar, use
+`http://localhost:5173`.
+
 ### Configuração de variáveis e segredos
 
 Antes de iniciar os serviços pela primeira vez, gere o arquivo de variáveis de ambiente com senhas fortes criptograficamente:
@@ -56,7 +69,7 @@ python scripts/generate-passwords.py --env-file infra/.env
 Para iniciar o banco de dados localmente via Docker Compose:
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker/docker-compose.yml up -d
 # ou usando o Makefile:
 make db-up
 ```
@@ -64,7 +77,7 @@ make db-up
 Para verificar o status e integridade (*healthcheck*):
 
 ```bash
-docker compose -f infra/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml ps
 # ou:
 make db-status
 ```
@@ -72,7 +85,7 @@ make db-status
 Para parar o banco de dados:
 
 ```bash
-docker compose -f infra/docker-compose.yml down
+docker compose -f infra/docker/docker-compose.yml down
 # ou:
 make db-down
 ```
@@ -80,7 +93,7 @@ make db-down
 Para resetar o banco de dados (apagando os volumes persistidos e recriando):
 
 ```bash
-docker compose -f infra/docker-compose.yml down -v && docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker/docker-compose.yml down -v && docker compose -f infra/docker/docker-compose.yml up -d
 # ou:
 make db-reset
 ```

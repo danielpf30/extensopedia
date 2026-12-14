@@ -1,14 +1,30 @@
-# DER — Modelo de dados do Extensopédia
+# DER — Modelo de dados do Extensopédia (Protótipo Sprint 3)
 
-> Rascunho da issue #19. Baseado nos RF001 a RF010. Tipos e colunas completos em [dicionario-de-dados.md](dicionario-de-dados.md).
+> Revisão da issue **#47** (referência oficial da **Sprint 3 — fluxo Escola–IES sem autenticação**). O modelo completo anterior da issue #19 foi preservado em [der-historico.md](der-historico.md). Especificação completa de colunas e regras em [dicionario-de-dados.md](dicionario-de-dados.md).
+
+## Escopo e decisões desta revisão
+
+- **Sem login/autenticação:** foram removidas as tabelas `usuarios`, `perfis` e `tokens_redefinicao_senha`, bem como referências de autoria/atribuição (`cadastrada_por`, `criado_por`, `assumida_por`). A seleção de Escola ou IES na interface identifica apenas o vínculo de contexto da navegação.
+- **Entidades centrais da Sprint 3:** `escolas`, `ies`, `demandas`, `projetos_extensao` e `solicitacoes_parceria`.
+- **Derivação de vínculo na parceria:** `solicitacoes_parceria` referencia apenas `projeto_id` e `demanda_id`. A escola relacionada é obtida via `demandas.escola_id`, e a IES relacionada via `projetos_extensao.ies_id`.
+- **Módulos adiados (fora do protótipo da Sprint 3):** `anexos_demanda`, `projeto_colaboradores`, `cronograma_atividades`, `itens_orcamento`, `candidaturas` (substituída por `solicitacoes_parceria`), `mensagens`, `reunioes`, `feedbacks`, `notificacoes`, `configuracoes` e `audit_log`.
 
 ## Convenções
 
-- IDs: `bigint generated always as identity` (tabelas de domínio: `smallint`).
-- Datas com hora: `timestamptz`. Datas simples: `date`.
-- Dinheiro: `numeric(12,2)`.
-- Status: **tabelas de domínio** (evoluem sem migration pesada).
-- Nomes de tabelas e colunas em `snake_case`, sem acento.
+- IDs: `bigint generated always as identity` (tabelas de domínio e `estados`: `smallint`; `cidades`: `int`).
+- Datas com hora: `timestamptz` (armazenadas em `UTC`). Datas simples: `date`.
+- Status: **tabelas de domínio** (`id`, `codigo`, `nome`, `ativo`) para evoluir sem alterar DDL.
+- Auditoria temporal em entidades principais: `criado_em` e `atualizado_em` (`timestamptz NOT NULL DEFAULT now()`).
+- Nomes de tabelas, colunas, constraints e índices em `snake_case`, sem acento.
+
+## Mapeamento para as migrations da Sprint 3
+
+| Grupo | Tabelas | Issue |
+|---|---|---|
+| Localidades e domínios | `estados`, `cidades`, `tipos_escola`, `dependencias_administrativas`, `areas_tematicas`, `subareas`, `tipos_atividade`, `prioridades`, `status_demanda`, `status_projeto`, `status_solicitacao` | #46 |
+| Escolas e demandas | `escolas`, `demandas` | #48 |
+| IES, projetos e solicitações | `ies`, `projetos_extensao`, `solicitacoes_parceria` | #49 |
+| Dados de demonstração | Seeds fictícios de todas as entidades e domínios | #50 |
 
 ## Diagrama entidade-relacionamento
 
@@ -16,47 +32,28 @@
 erDiagram
     ESTADOS ||--o{ CIDADES : possui
     CIDADES ||--o{ ESCOLAS : localiza
+    CIDADES ||--o{ IES : localiza
+    CIDADES |o--o{ DEMANDAS : executa_em
+    CIDADES |o--o{ PROJETOS_EXTENSAO : atua_em
+
     TIPOS_ESCOLA ||--o{ ESCOLAS : classifica
     DEPENDENCIAS_ADMINISTRATIVAS ||--o{ ESCOLAS : classifica
 
-    PERFIS ||--o{ USUARIOS : define
-    USUARIOS ||--o{ TOKENS_REDEFINICAO_SENHA : solicita
-
     ESCOLAS ||--o{ DEMANDAS : registra
-    USUARIOS ||--o{ DEMANDAS : cadastra
-    USUARIOS |o--o{ DEMANDAS : assume
     STATUS_DEMANDA ||--o{ DEMANDAS : situa
     PRIORIDADES ||--o{ DEMANDAS : prioriza
     AREAS_TEMATICAS ||--o{ DEMANDAS : classifica
     TIPOS_ATIVIDADE ||--o{ DEMANDAS : classifica
-    DEMANDAS ||--o{ ANEXOS_DEMANDA : possui
-    DEMANDAS ||--o{ MENSAGENS : troca
-    DEMANDAS ||--o{ REUNIOES : agenda
-    USUARIOS ||--o{ MENSAGENS : escreve
-    USUARIOS ||--o{ REUNIOES : organiza
 
     AREAS_TEMATICAS ||--o{ SUBAREAS : possui
-    AREAS_TEMATICAS ||--o{ PROJETOS : classifica
-    SUBAREAS ||--o{ PROJETOS : classifica
-    STATUS_PROJETO ||--o{ PROJETOS : situa
-    USUARIOS ||--o{ PROJETOS : propoe
-    PROJETOS ||--o{ PROJETO_COLABORADORES : tem
-    USUARIOS |o--o{ PROJETO_COLABORADORES : e
-    PROJETOS ||--o{ CRONOGRAMA_ATIVIDADES : planeja
-    PROJETOS ||--o{ ITENS_ORCAMENTO : orca
+    AREAS_TEMATICAS ||--o{ PROJETOS_EXTENSAO : classifica
+    TIPOS_ATIVIDADE ||--o{ PROJETOS_EXTENSAO : classifica
+    IES ||--o{ PROJETOS_EXTENSAO : oferta
+    STATUS_PROJETO ||--o{ PROJETOS_EXTENSAO : situa
 
-    PROJETOS ||--o{ CANDIDATURAS : recebe
-    ESCOLAS ||--o{ CANDIDATURAS : envia
-    USUARIOS ||--o{ CANDIDATURAS : registra
-
-    DEMANDAS |o--o{ FEEDBACKS : avaliada
-    PROJETOS |o--o{ FEEDBACKS : avaliado
-    USUARIOS ||--o{ FEEDBACKS : escreve
-
-    USUARIOS ||--o{ NOTIFICACOES : recebe
-    TIPOS_NOTIFICACAO ||--o{ NOTIFICACOES : classifica
-    USUARIOS |o--o{ AUDIT_LOG : executa
-    USUARIOS |o--o{ CONFIGURACOES : atualiza
+    DEMANDAS ||--o{ SOLICITACOES_PARCERIA : origina
+    PROJETOS_EXTENSAO ||--o{ SOLICITACOES_PARCERIA : vincula
+    STATUS_SOLICITACAO ||--o{ SOLICITACOES_PARCERIA : situa
 
     ESTADOS {
         smallint id PK
@@ -67,29 +64,7 @@ erDiagram
         int id PK
         smallint estado_id FK
         varchar nome
-    }
-    PERFIS {
-        smallint id PK
-        varchar codigo UK
-        varchar nome
-    }
-    USUARIOS {
-        bigint id PK
-        varchar nome
-        varchar email UK
-        varchar senha_hash
-        smallint perfil_id FK
-        varchar curso
-        varchar lattes_url
-        boolean suspenso
-        timestamptz criado_em
-    }
-    TOKENS_REDEFINICAO_SENHA {
-        bigint id PK
-        bigint usuario_id FK
-        varchar token_hash UK
-        timestamptz expira_em
-        timestamptz usado_em
+        char7 codigo_ibge UK
     }
     ESCOLAS {
         bigint id PK
@@ -104,182 +79,122 @@ erDiagram
         varchar site
         varchar contato_email
         varchar contato_telefone
+        timestamptz criado_em
+        timestamptz atualizado_em
+    }
+    IES {
+        bigint id PK
+        varchar nome
+        varchar sigla
+        int cidade_id FK
+        varchar endereco
+        varchar site
+        varchar contato_email
+        varchar contato_telefone
+        timestamptz criado_em
+        timestamptz atualizado_em
     }
     DEMANDAS {
         bigint id PK
         bigint escola_id FK
-        bigint criado_por FK
         varchar titulo
         text descricao
         smallint area_id FK
         smallint tipo_atividade_id FK
         text recursos
+        int cidade_id FK
         varchar publico_alvo
         int quantidade_publico
         smallint prioridade_id FK
         date data_limite
+        varchar contato_nome
+        varchar contato_email
+        varchar contato_telefone
         smallint status_id FK
-        bigint assumida_por FK
         timestamptz assumida_em
         timestamptz concluida_em
-    }
-    ANEXOS_DEMANDA {
-        bigint id PK
-        bigint demanda_id FK
-        varchar nome_arquivo
-        varchar tipo_mime
-        bigint tamanho_bytes
-        varchar caminho
-    }
-    PROJETOS {
-        bigint id PK
-        bigint proponente_id FK
-        varchar titulo
-        text resumo
-        int carga_horaria
-        int vagas
-        boolean possui_vinculo_curricular
-        varchar disciplina
-        smallint area_id FK
-        smallint subarea_id FK
-        text justificativa
-        text objetivos
-        text metodologia
-        text recursos
-        date data_inicio
-        date data_fim
-        smallint status_id FK
-        boolean destaque
-        timestamptz publicado_em
-    }
-    PROJETO_COLABORADORES {
-        bigint id PK
-        bigint projeto_id FK
-        bigint usuario_id FK
-        varchar nome
-        varchar email
-    }
-    CRONOGRAMA_ATIVIDADES {
-        bigint id PK
-        bigint projeto_id FK
-        varchar descricao
-        date data_inicio
-        date data_fim
-    }
-    ITENS_ORCAMENTO {
-        bigint id PK
-        bigint projeto_id FK
-        varchar descricao
-        int quantidade
-        numeric valor_unitario
-        numeric valor_total
-        varchar finalidade
-        varchar fonte
-    }
-    CANDIDATURAS {
-        bigint id PK
-        bigint projeto_id FK
-        bigint escola_id FK
-        bigint criado_por FK
         timestamptz criado_em
-    }
-    MENSAGENS {
-        bigint id PK
-        bigint demanda_id FK
-        bigint autor_id FK
-        text conteudo
-        timestamptz criado_em
-    }
-    REUNIOES {
-        bigint id PK
-        bigint demanda_id FK
-        bigint organizador_id FK
-        timestamptz inicio_em
-        timestamptz fim_em
-        varchar local_ou_link
-    }
-    FEEDBACKS {
-        bigint id PK
-        bigint demanda_id FK
-        bigint projeto_id FK
-        bigint autor_id FK
-        smallint nota
-        text comentario
-    }
-    NOTIFICACOES {
-        bigint id PK
-        bigint usuario_id FK
-        smallint tipo_id FK
-        varchar titulo
-        text mensagem
-        bigint demanda_id FK
-        bigint projeto_id FK
-        timestamptz lida_em
-    }
-    CONFIGURACOES {
-        varchar chave PK
-        text valor
-        bigint atualizado_por FK
         timestamptz atualizado_em
     }
-    AUDIT_LOG {
+    PROJETOS_EXTENSAO {
         bigint id PK
-        bigint usuario_id FK
-        varchar acao
-        varchar entidade
-        bigint entidade_id
-        jsonb dados_anteriores
-        jsonb dados_novos
+        bigint ies_id FK
+        varchar titulo
+        text descricao
+        smallint area_id FK
+        smallint tipo_atividade_id FK
+        text objetivos
+        varchar publico_alvo
+        int vagas_escolas
+        int cidade_id FK
+        date data_inicio
+        date data_fim
+        varchar coordenador_nome
+        varchar coordenador_email
+        varchar coordenador_telefone
+        smallint status_id FK
         timestamptz criado_em
+        timestamptz atualizado_em
+    }
+    SOLICITACOES_PARCERIA {
+        bigint id PK
+        bigint projeto_id FK
+        bigint demanda_id FK
+        text mensagem
+        smallint status_id FK
+        timestamptz respondida_em
+        timestamptz criado_em
+        timestamptz atualizado_em
     }
 ```
 
-As tabelas de domínio restantes (`status_demanda`, `status_projeto`, `prioridades`, `areas_tematicas`, `subareas`, `tipos_atividade`, `tipos_escola`, `dependencias_administrativas`, `tipos_notificacao`) seguem o mesmo formato: `id`, `codigo`, `nome`, `ativo`. Detalhes no dicionário.
+As tabelas de domínio (`tipos_escola`, `dependencias_administrativas`, `areas_tematicas`, `tipos_atividade`, `prioridades`, `status_demanda`, `status_projeto`, `status_solicitacao`) seguem o formato padrão: `id`, `codigo`, `nome`, `ativo`. `subareas` adiciona `area_id FK -> areas_tematicas`. Detalhes em [dicionario-de-dados.md](dicionario-de-dados.md).
 
-## Máquinas de estado
+## Máquinas de estado no protótipo
 
-### Demanda (RF006, RF008)
+### Demanda
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pendente : gestor cadastra (RF006)
-    Pendente --> EmAndamento : docente assume (RF008)
-    EmAndamento --> Concluida : docente conclui (RF008)
+    [*] --> Pendente : demanda registrada pela escola
+    Pendente --> EmAndamento : parceria aceita
+    EmAndamento --> Concluida : atendimento encerrado
     Concluida --> [*]
 ```
 
-### Projeto (RF009)
+### Projeto de extensão
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Rascunho
-    Rascunho --> EmAnalise : docente submete
-    EmAnalise --> Ativo : aprovado e publicado
-    EmAnalise --> Rejeitado : reprovado
+    [*] --> Ativo : projeto ofertado pela IES
     Ativo --> Concluido : encerrado
-    Rejeitado --> [*]
+    Ativo --> Inativo : pausado ou desativado
     Concluido --> [*]
+    Inativo --> [*]
+```
+
+### Solicitação de parceria
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pendente : escola ou IES envia solicitação
+    Pendente --> Aceita : contraparte aprova
+    Pendente --> Recusada : contraparte recusa
+    Pendente --> Cancelada : solicitante cancela
+    Aceita --> [*]
+    Recusada --> [*]
+    Cancelada --> [*]
 ```
 
 ## Regras de integridade
 
 | Regra | Onde | Como |
 |---|---|---|
+| UF válida e única | `estados.sigla` | `UNIQUE` + `CHECK (sigla ~ '^[A-Z]{2}$')` |
+| Cidade única por estado | `cidades` | `UNIQUE (estado_id, nome)` |
+| Código IBGE único de 7 dígitos (quando informado) | `cidades.codigo_ibge` | `UNIQUE` + `CHECK (codigo_ibge IS NULL OR codigo_ibge ~ '^[0-9]{7}$')` |
 | INEP único de 8 dígitos | `escolas.inep` | `UNIQUE` + `CHECK (inep ~ '^[0-9]{8}$')` |
-| Fim não pode preceder o início | `projetos`, `cronograma_atividades` | `CHECK (data_fim >= data_inicio)` |
-| Valores não negativos | `itens_orcamento`, `escolas.numero_alunos`, `projetos.vagas` | `CHECK (... >= 0)` |
-| Candidatura única por escola e projeto | `candidaturas` | `UNIQUE (escola_id, projeto_id)` |
-| E-mail único | `usuarios.email` | `UNIQUE` (índice em `lower(email)`) |
-| Disciplina obrigatória só com vínculo curricular | `projetos` | `CHECK (NOT possui_vinculo_curricular OR disciplina IS NOT NULL)` |
-| Total do item calculado | `itens_orcamento.valor_total` | coluna gerada: `quantidade * valor_unitario` |
-| Feedback de uma demanda **ou** de um projeto | `feedbacks` | `CHECK (num_nonnulls(demanda_id, projeto_id) = 1)` |
-
-## Decisões em aberto (levar para a equipe e o orientador)
-
-1. **Status do projeto:** o RF009 fala em "Submetida/Em Análise" e "Aguardando Aprovação Institucional", mas a issue lista só Rascunho → Em análise → Ativo → Concluído/Rejeitado. Existe um estado extra de aprovação institucional?
-2. **Quem aprova o projeto** (Em análise → Ativo): administrador ou outro papel?
-3. **Valores das listas de domínio** que os RFs não definem: prioridades, tipos de escola, tipos de atividade, áreas e subáreas.
-4. **Feedbacks** não aparecem nos RFs; confirmar quem avalia o quê (escola avalia demanda atendida? projeto?).
-5. **Tipo do ID:** `bigint identity` (proposto) ou `uuid`.
-6. **Anexos:** guardar o arquivo em disco/volume do Docker e só o caminho no banco (proposto).
-7. **Localização da escola:** o RF005 pede "localização Google Maps". Guardar só o link (proposto) ou latitude/longitude (necessário para filtro por proximidade, ligado à decisão PostGIS x Haversine do ADR).
+| Valores não negativos / positivos | `escolas.numero_alunos`, `demandas.quantidade_publico`, `projetos_extensao.vagas_escolas` | `CHECK (numero_alunos >= 0)`, `CHECK (quantidade_publico > 0)`, `CHECK (vagas_escolas IS NULL OR vagas_escolas > 0)` |
+| Cronologia de demanda | `demandas` | `CHECK (concluida_em IS NULL OR assumida_em IS NULL OR concluida_em >= assumida_em)` |
+| Cronologia de projeto | `projetos_extensao` | `CHECK (data_fim IS NULL OR data_inicio IS NULL OR data_fim >= data_inicio)` |
+| Parceria única entre projeto e demanda | `solicitacoes_parceria` | `UNIQUE (projeto_id, demanda_id)` |

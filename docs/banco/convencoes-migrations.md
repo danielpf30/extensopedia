@@ -115,6 +115,6 @@ O `migrate-down.sh` usa `bash`.
 - **`permission denied for schema public`:** o usuário dono não tem
   permissão de criar objetos. Confira os scripts de `infra/db/init`.
 - **`Postgres não está saudável`:** suba o banco com
-  `docker compose -f infra/docker-compose.yml up -d` e aguarde o healthcheck.
+  `docker compose -f infra/docker/docker-compose.yml up -d` e aguarde o healthcheck.
 - **`Arquivo infra/.env não encontrado`:** rode `make generate-secrets` ou
   copie `infra/.env.example` para `infra/.env`.

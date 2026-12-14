@@ -4,7 +4,7 @@ Scripts, migrações e configurações do PostgreSQL para a plataforma Extensope
 
 ## Configuração do PostgreSQL
 
-O PostgreSQL é executado via Docker Compose a partir do arquivo [`../docker-compose.yml`](../docker-compose.yml) com as seguintes características:
+O PostgreSQL é executado via Docker Compose a partir do arquivo [`../docker/docker-compose.yml`](../docker/docker-compose.yml) com as seguintes características:
 
 - **Imagem:** `postgres:16-alpine` (versão fixada).
 - **Porta:** `127.0.0.1:5432` (exposta apenas em localhost).
@@ -45,10 +45,10 @@ SELECT 'Extensopedia'::citext = 'extensopedia'::citext AS sem_diferenca_de_caixa
 Na raiz do repositório:
 
 - **Gerar senhas seguras:** `make generate-secrets`
-- **Subir:** `make db-up` (ou `docker compose -f infra/docker-compose.yml up -d`)
-- **Verificar integridade:** `make db-status` (ou `docker compose -f infra/docker-compose.yml ps`)
-- **Logs:** `make db-logs` (ou `docker compose -f infra/docker-compose.yml logs -f postgres`)
-- **Parar:** `make db-down` (ou `docker compose -f infra/docker-compose.yml down`)
-- **Resetar (apagar dados e recriar):** `make db-reset` (ou `docker compose -f infra/docker-compose.yml down -v && docker compose -f infra/docker-compose.yml up -d`)
+- **Subir:** `make db-up` (ou `docker compose -f infra/docker/docker-compose.yml up -d`)
+- **Verificar integridade:** `make db-status` (ou `docker compose -f infra/docker/docker-compose.yml ps`)
+- **Logs:** `make db-logs` (ou `docker compose -f infra/docker/docker-compose.yml logs -f postgres`)
+- **Parar:** `make db-down` (ou `docker compose -f infra/docker/docker-compose.yml down`)
+- **Resetar (apagar dados e recriar):** `make db-reset` (ou `docker compose -f infra/docker/docker-compose.yml down -v && docker compose -f infra/docker/docker-compose.yml up -d`)
 
 Para mais detalhes, variáveis de ambiente e validação de privilégios, consulte a documentação de [infraestrutura](../README.md).
