@@ -8,8 +8,9 @@
 # O Flyway conecta como DB_MIGRATION_USER (dono do schema, DDL + DML), nunca
 # como admin ou como usuário da aplicação. Valores lidos de infra/.env.
 
-DB_MK_DIR      := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
-DB_ENV_FILE    ?= $(abspath $(DB_MK_DIR)../.env)
+DB_MK_REL      := $(dir $(lastword $(MAKEFILE_LIST)))
+DB_MK_DIR      := $(patsubst %/,%,$(abspath $(DB_MK_REL)))/
+DB_ENV_FILE    ?= $(patsubst %/db/,%,$(DB_MK_DIR))/.env
 MIGRATIONS_DIR ?= $(DB_MK_DIR)migrations
 DOWN_DIR       ?= $(DB_MK_DIR)down
 FLYWAY_IMAGE   ?= flyway/flyway:11
@@ -32,7 +33,7 @@ endef
 
 db-check:
 	@test -f "$(DB_ENV_FILE)" || (echo "Arquivo $(DB_ENV_FILE) não encontrado. Rode 'make generate-secrets' ou copie infra/.env.example." && exit 1)
-	@docker inspect -f '{{.State.Health.Status}}' $(DB_CONTAINER) 2>/dev/null | grep -q healthy || (echo "Postgres não está saudável. Suba com: docker compose -f infra/docker-compose.yml up -d" && exit 1)
+	@docker inspect -f '{{.State.Health.Status}}' $(DB_CONTAINER) 2>/dev/null | grep -q healthy || (echo "Postgres não está saudável. Suba com: docker compose -f infra/docker/docker-compose.yml up -d" && exit 1)
 
 # Aplica as migrations pendentes.
 migrate: db-check
