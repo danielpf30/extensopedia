@@ -47,7 +47,10 @@ export interface NewDemand {
   areaId: number;
   activityTypeId: number;
   audience: string;
+  audienceSize: number;
   priorityId: number;
+  contactName: string;
+  contactEmail: string;
 }
 
 export interface Project {
@@ -294,7 +297,10 @@ export const api = {
         areaId: input.areaId,
         tipoAtividadeId: input.activityTypeId,
         publicoAlvo: input.audience,
+        quantidadePublico: input.audienceSize,
         prioridadeId: input.priorityId,
+        contatoNome: input.contactName,
+        contatoEmail: input.contactEmail,
       }),
     });
     return mapDemand(item);

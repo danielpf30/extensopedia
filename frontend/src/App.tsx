@@ -380,7 +380,10 @@ function NewDemandForm(props: { catalogs: Catalogs; onSubmit: (input: Omit<NewDe
       areaId: Number(form.get("areaId")),
       activityTypeId: Number(form.get("activityTypeId")),
       audience: String(form.get("audience")),
+      audienceSize: Number(form.get("audienceSize")),
       priorityId: Number(form.get("priorityId")),
+      contactName: String(form.get("contactName")),
+      contactEmail: String(form.get("contactEmail")),
     });
   };
 
@@ -393,7 +396,10 @@ function NewDemandForm(props: { catalogs: Catalogs; onSubmit: (input: Omit<NewDe
         <label>Área<select name="areaId" required><option value="">Selecione</option>{props.catalogs.areas.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}</select></label>
         <label>Tipo de atividade<select name="activityTypeId" required><option value="">Selecione</option>{props.catalogs.activityTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</select></label>
         <label>Prioridade<select name="priorityId" required><option value="">Selecione</option>{props.catalogs.priorities.map((priority) => <option key={priority.id} value={priority.id}>{priority.name}</option>)}</select></label>
-        <label className="form-wide">Público-alvo<input name="audience" required maxLength={120} /></label>
+        <label className="form-wide">Público-alvo<input name="audience" required maxLength={200} /></label>
+        <label>Quantidade de pessoas<input name="audienceSize" type="number" min={1} required /></label>
+        <label>Nome do contato<input name="contactName" required maxLength={150} /></label>
+        <label className="form-wide">E-mail do contato<input name="contactEmail" type="email" required maxLength={254} /></label>
       </div>
       <div className="card-actions"><button className="button button-primary" type="submit">Publicar demanda</button><button className="button button-muted" type="button" onClick={props.onCancel}>Cancelar</button></div>
     </form>
