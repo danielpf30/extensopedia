@@ -2,7 +2,7 @@
 
 > Revisão da issue **#47** (referência oficial da **Sprint 3**). O dicionário completo anterior da issue #19 foi preservado em [dicionario-de-dados-historico.md](dicionario-de-dados-historico.md). Diagrama em [der.md](der.md).
 > Coluna **Nulo?**: `N` = obrigatório (`NOT NULL`), `S` = opcional.
-> Todas as entidades principais (`escolas`, `ies`, `demandas`, `projetos`, `solicitacoes_parceria`) possuem `criado_em timestamptz NOT NULL DEFAULT now()` e `atualizado_em timestamptz NOT NULL DEFAULT now()`.
+> Todas as entidades principais (`escolas`, `ies`, `demandas`, `projetos_extensao`, `solicitacoes_parceria`) possuem `criado_em timestamptz NOT NULL DEFAULT now()` e `atualizado_em timestamptz NOT NULL DEFAULT now()`.
 
 ## 1. Tabelas de domínio (#46)
 
@@ -12,11 +12,11 @@ Formato comum: `id smallint GENERATED ALWAYS AS IDENTITY PRIMARY KEY`, `codigo v
 |---|---|---|
 | `tipos_escola` | `EDUCACAO_INFANTIL`, `ENSINO_FUNDAMENTAL`, `ENSINO_MEDIO`, `FUNDAMENTAL_MEDIO`, `EJA` | Classificação de `escolas` |
 | `dependencias_administrativas` | `MUNICIPAL`, `ESTADUAL`, `FEDERAL` | Classificação de `escolas` |
-| `areas_tematicas` | `EDUCACAO`, `TECNOLOGIA`, `SAUDE`, `CULTURA`, `MEIO_AMBIENTE`, `DIREITOS_HUMANOS` | Classificação de `demandas` e `projetos` |
-| `tipos_atividade` | `OFICINA`, `CURSO_CAPACITACAO`, `PALESTRA`, `ASSESSORIA_PEDAGOGICA`, `PROJETO_CONTINUO` | Formato da demanda escolar |
+| `areas_tematicas` | `EDUCACAO`, `TECNOLOGIA`, `SAUDE`, `CULTURA`, `MEIO_AMBIENTE`, `DIREITOS_HUMANOS` | Classificação de `demandas` e `projetos_extensao` |
+| `tipos_atividade` | `OFICINA`, `CURSO_CAPACITACAO`, `PALESTRA`, `ASSESSORIA_PEDAGOGICA`, `PROJETO_CONTINUO` | Formato da demanda e do projeto |
 | `prioridades` | `BAIXA`, `MEDIA`, `ALTA`, `URGENTE` | Prioridade de `demandas` |
 | `status_demanda` | `PENDENTE`, `EM_ANDAMENTO`, `CONCLUIDA` | Ciclo de vida de `demandas` |
-| `status_projeto` | `ATIVO`, `CONCLUIDO`, `INATIVO` | Ciclo de vida de `projetos` |
+| `status_projeto` | `ABERTO`, `ATIVO`, `CONCLUIDO`, `INATIVO` | Ciclo de vida de `projetos_extensao` |
 | `status_solicitacao` | `PENDENTE`, `ACEITA`, `RECUSADA`, `CANCELADA` | Ciclo de vida de `solicitacoes_parceria` |
 
 ### subareas
@@ -115,61 +115,53 @@ Regra adicional: `CHECK (concluida_em IS NULL OR assumida_em IS NULL OR concluid
 | criado_em | timestamptz | N | `DEFAULT now()` |
 | atualizado_em | timestamptz | N | `DEFAULT now()` |
 
-### projetos
+### projetos_extensao
 
 | Coluna | Tipo | Nulo? | Descrição / regra |
 |---|---|---|---|
 | id | bigint | N | PK identity |
 | ies_id | bigint | N | FK -> `ies(id)` |
 | titulo | varchar(200) | N | Título do projeto de extensão |
-| resumo | text | N | Resumo exibido nos cards e listagens |
-| coordenador_nome | varchar(150) | S | Nome do docente/coordenador responsável (sem login) |
-| coordenador_email | varchar(254) | S | E-mail de contato do responsável |
-| curso | varchar(150) | S | Curso ou departamento vinculado |
-| carga_horaria | int | N | Carga horária em horas. `CHECK (carga_horaria > 0)` |
-| vagas | int | N | `CHECK (vagas >= 0)` |
-| possui_vinculo_curricular | boolean | N | `DEFAULT false`. Indica se há vínculo com disciplina |
-| disciplina | varchar(150) | S | `CHECK (NOT possui_vinculo_curricular OR disciplina IS NOT NULL)` |
+| descricao | text | N | Descrição do projeto |
 | area_id | smallint | N | FK -> `areas_tematicas(id)` |
-| subarea_id | smallint | S | FK -> `subareas(id)` |
-| justificativa | text | S | Justificativa pedagógica (opcional no protótipo) |
+| tipo_atividade_id | smallint | N | FK -> `tipos_atividade(id)` |
 | objetivos | text | S | Objetivos do projeto |
-| metodologia | text | S | Metodologia aplicada |
-| recursos | text | S | Recursos do projeto |
+| publico_alvo | varchar(200) | S | Público-alvo previsto |
+| vagas_escolas | int | S | Quantidade de vagas para escolas. `CHECK (vagas_escolas IS NULL OR vagas_escolas > 0)` |
+| cidade_id | int | S | FK -> `cidades(id)`. Local de atuação (se diferente da IES) |
 | data_inicio | date | S | Início previsto |
 | data_fim | date | S | Término previsto. `CHECK (data_fim IS NULL OR data_inicio IS NULL OR data_fim >= data_inicio)` |
-| status_id | smallint | N | FK -> `status_projeto(id)` (padrão `ATIVO` no protótipo) |
-| destaque | boolean | N | `DEFAULT false`. Exibição em destaque |
-| imagem_url | varchar(500) | S | Imagem ilustrativa do card |
-| publicado_em | timestamptz | S | Data de publicação |
+| coordenador_nome | varchar(150) | N | Nome do docente/coordenador responsável |
+| coordenador_email | varchar(254) | S | E-mail de contato do responsável |
+| coordenador_telefone | varchar(20) | S | Telefone de contato do responsável |
+| status_id | smallint | N | FK -> `status_projeto(id)` (inicia em `ABERTO` ou `ATIVO`) |
 | criado_em | timestamptz | N | `DEFAULT now()` |
 | atualizado_em | timestamptz | N | `DEFAULT now()` |
 
 ### solicitacoes_parceria
 
-Representa o pedido de parceria entre uma demanda escolar e um projeto de extensão. A escola relacionada é obtida por `demanda_id -> demandas.escola_id` e a IES relacionada por `projeto_id -> projetos.ies_id`.
+Representa o pedido de parceria entre um projeto de extensão e uma demanda escolar. A escola relacionada é obtida por `demanda_id -> demandas.escola_id` e a IES relacionada por `projeto_id -> projetos_extensao.ies_id`.
 
 | Coluna | Tipo | Nulo? | Descrição / regra |
 |---|---|---|---|
 | id | bigint | N | PK identity |
+| projeto_id | bigint | N | FK -> `projetos_extensao(id)` |
 | demanda_id | bigint | N | FK -> `demandas(id)` |
-| projeto_id | bigint | N | FK -> `projetos(id)` |
-| solicitante_tipo | varchar(10) | N | Quem iniciou o pedido: `CHECK (solicitante_tipo IN ('ESCOLA', 'IES'))` |
+| mensagem | text | S | Mensagem/nota da solicitação |
 | status_id | smallint | N | FK -> `status_solicitacao(id)` (inicia em `PENDENTE`) |
-| observacao | text | S | Nota ou justificativa curta da solicitação/resposta |
-| respondida_em | timestamptz | S | Data/hora de aceite, recusa ou cancelamento |
+| respondida_em | timestamptz | S | Data/hora de aceite ou recusa |
 | criado_em | timestamptz | N | `DEFAULT now()` |
 | atualizado_em | timestamptz | N | `DEFAULT now()` |
 
-Regra adicional: `UNIQUE (demanda_id, projeto_id)` para evitar solicitações duplicadas entre a mesma demanda e o mesmo projeto.
+Regra adicional: `UNIQUE (projeto_id, demanda_id)` para evitar solicitações duplicadas entre o mesmo projeto e a mesma demanda.
 
 ## 5. Índices recomendados para as consultas do protótipo
 
 - `escolas`: `cidade_id`, `tipo_escola_id`, `dependencia_id` (além do `UNIQUE` em `inep`).
 - `ies`: `cidade_id`.
 - `demandas`: `escola_id`, `status_id`, `area_id`, `prioridade_id`, `tipo_atividade_id`, `cidade_id`.
-- `projetos`: `ies_id`, `status_id`, `area_id`, `subarea_id`, `destaque`.
-- `solicitacoes_parceria`: `demanda_id`, `projeto_id`, `status_id` (além do `UNIQUE (demanda_id, projeto_id)`).
+- `projetos_extensao`: `ies_id`, `area_id`, `tipo_atividade_id`, `cidade_id`, `status_id`.
+- `solicitacoes_parceria`: `projeto_id`, `demanda_id`, `status_id` (além do `UNIQUE (projeto_id, demanda_id)`).
 
 ## 6. Diferenças em relação ao modelo completo (#19)
 
