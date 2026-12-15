@@ -9,6 +9,7 @@ diagramas e registros de reuniões do Extensopedia.
 - [Glossário, personas e atores](glossario.md)
 - [Processo de trabalho](processo.md)
 - [Matriz de rastreabilidade](rastreabilidade.md)
+- [Tecnologias e justificativas](tecnologias.md)
 - [Diagramas](diagramas/README.md)
 - [Decisões arquiteturais](adr/README.md)
 - [Atas](atas/README.md)

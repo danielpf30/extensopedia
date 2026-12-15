@@ -24,6 +24,7 @@ scripts/    Automação e manutenção
 - [Requisitos](docs/requisitos/README.md)
 - [Glossário e personas](docs/glossario.md)
 - [Matriz de rastreabilidade](docs/rastreabilidade.md)
+- [Tecnologias e justificativas](docs/tecnologias.md)
 - [Diagramas](docs/diagramas/README.md)
 - [Infraestrutura](infra/README.md)
 
