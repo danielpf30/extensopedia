@@ -61,11 +61,7 @@ describe("project publication and interest API", () => {
       body: JSON.stringify({ escolaId: 7 }),
     }));
     expect(interest).toMatchObject({ projectId: "5", schoolId: "7", statusCode: "PENDENTE" });
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { api } from "./api";
-
-afterEach(() => {
-  vi.unstubAllGlobals();
+  });
 });
 
 describe("api", () => {
