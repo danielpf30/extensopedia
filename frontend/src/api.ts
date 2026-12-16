@@ -37,6 +37,7 @@ export interface Demand {
   state: string;
   audience: string;
   priority: string;
+  statusCode: string;
   status: string;
 }
 
@@ -62,6 +63,40 @@ export interface Project {
   areaId: number;
   area: string;
   status: string;
+  statusCode: string;
+  activityType: string;
+  goals: string;
+  methodology: string;
+  team: string;
+  resources: string;
+  audience: string;
+  schoolSlots: number | null;
+  cityId: number | null;
+  city: string;
+  state: string;
+  startDate: string | null;
+  endDate: string | null;
+  coordinatorName: string;
+  coverImageId: string | null;
+}
+
+export interface ProjectUpdate {
+  id: number;
+  projectId: string;
+  projectTitle: string;
+  projectCoverImageId: string | null;
+  iesId: string;
+  iesName: string;
+  authorName: string;
+  text: string;
+  imageId: string | null;
+  createdAt: string;
+}
+
+export interface NewProjectUpdate {
+  authorName: string;
+  text: string;
+  image?: File;
 }
 
 export interface NewProject {
@@ -71,6 +106,26 @@ export interface NewProject {
   areaId: number;
   activityTypeId: number;
   coordinatorName: string;
+  goals: string;
+  methodology: string;
+  team: string;
+  resources: string;
+  audience: string;
+  schoolSlots: number | null;
+  cityId: number | null;
+  startDate: string | null;
+  endDate: string | null;
+  coverImage?: File;
+}
+
+export interface ProjectInterest {
+  id: string;
+  projectId: string;
+  projectTitle: string;
+  schoolId: string;
+  schoolName: string;
+  statusCode: "PENDENTE" | "ACEITA" | "RECUSADA";
+  createdAt: string;
 }
 
 export interface PartnershipRequest {
@@ -105,6 +160,7 @@ interface ApiDemand {
   uf: string;
   publicoAlvo: string | null;
   prioridadeNome: string;
+  statusCodigo: string;
   statusNome: string;
 }
 
@@ -116,7 +172,45 @@ interface ApiProject {
   descricao: string;
   areaId: number;
   areaNome: string;
+  tipoAtividadeNome: string;
+  objetivos: string | null;
+  metodologia: string | null;
+  equipeResponsavel: string | null;
+  recursosDisponiveis: string | null;
+  publicoAlvo: string | null;
+  vagasEscolas: number | null;
+  cidadeId: number | null;
+  cidadeNome: string;
+  uf: string;
+  dataInicio: string | null;
+  dataFim: string | null;
+  coordenadorNome: string;
+  imagemCapaId: string | null;
+  statusCodigo: string;
   statusNome: string;
+}
+
+interface ApiProjectInterest {
+  id: number;
+  projetoId: number;
+  projetoTitulo: string;
+  escolaId: number;
+  escolaNome: string;
+  statusCodigo: ProjectInterest["statusCode"];
+  criadoEm: string;
+}
+
+interface ApiProjectUpdate {
+  id: number;
+  projetoId: number;
+  projetoTitulo: string;
+  projetoImagemCapaId: string | null;
+  iesId: number;
+  iesNome: string;
+  autorNome: string;
+  texto: string;
+  imagemId: string | null;
+  criadoEm: string;
 }
 
 interface ApiPartnershipRequest {
@@ -156,7 +250,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: {
       Accept: "application/json",
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...(init?.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
       ...init?.headers,
     },
   });
@@ -194,6 +288,7 @@ function mapDemand(item: ApiDemand): Demand {
     state: item.uf,
     audience: item.publicoAlvo || "Não informado",
     priority: item.prioridadeNome,
+    statusCode: item.statusCodigo,
     status: item.statusNome,
   };
 }
@@ -208,6 +303,48 @@ function mapProject(item: ApiProject): Project {
     areaId: item.areaId,
     area: item.areaNome,
     status: item.statusNome,
+    statusCode: item.statusCodigo,
+    activityType: item.tipoAtividadeNome,
+    goals: item.objetivos || "",
+    methodology: item.metodologia || "",
+    team: item.equipeResponsavel || "",
+    resources: item.recursosDisponiveis || "",
+    audience: item.publicoAlvo || "",
+    schoolSlots: item.vagasEscolas,
+    cityId: item.cidadeId,
+    city: item.cidadeNome,
+    state: item.uf,
+    startDate: item.dataInicio,
+    endDate: item.dataFim,
+    coordinatorName: item.coordenadorNome,
+    coverImageId: item.imagemCapaId,
+  };
+}
+
+function mapProjectInterest(item: ApiProjectInterest): ProjectInterest {
+  return {
+    id: String(item.id),
+    projectId: String(item.projetoId),
+    projectTitle: item.projetoTitulo,
+    schoolId: String(item.escolaId),
+    schoolName: item.escolaNome,
+    statusCode: item.statusCodigo,
+    createdAt: item.criadoEm,
+  };
+}
+
+function mapProjectUpdate(item: ApiProjectUpdate): ProjectUpdate {
+  return {
+    id: item.id,
+    projectId: String(item.projetoId),
+    projectTitle: item.projetoTitulo,
+    projectCoverImageId: item.projetoImagemCapaId,
+    iesId: String(item.iesId),
+    iesName: item.iesNome,
+    authorName: item.autorNome,
+    text: item.texto,
+    imageId: item.imagemId,
+    createdAt: item.criadoEm,
   };
 }
 
@@ -287,6 +424,38 @@ export const api = {
       && (!areaId || String(project.areaId) === areaId),
     );
   },
+  project: async (id: string) => mapProject(await request<ApiProject>(`/projetos/${id}`)),
+  projectInterests: async (projectId: string, schoolId?: string) =>
+    (await request<ApiProjectInterest[]>(
+      `/projetos/${projectId}/interesses${toQuery({ escolaId: schoolId })}`,
+    )).map(mapProjectInterest),
+  createProjectInterest: async (projectId: string, schoolId: string) =>
+    mapProjectInterest(await request<ApiProjectInterest>(`/projetos/${projectId}/interesses`, {
+      method: "POST",
+      body: JSON.stringify({ escolaId: Number(schoolId) }),
+    })),
+  respondProjectInterest: async (projectId: string, interestId: string, statusCode: "ACEITA" | "RECUSADA") =>
+    mapProjectInterest(await request<ApiProjectInterest>(`/projetos/${projectId}/interesses/${interestId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ statusCodigo: statusCode }),
+    })),
+  projectUpdates: async (projectId: string) =>
+    (await request<ApiProjectUpdate[]>(`/projetos/${projectId}/publicacoes`)).map(mapProjectUpdate),
+  projectUpdatesFeed: async () =>
+    (await request<ApiProjectUpdate[]>("/publicacoes")).map(mapProjectUpdate),
+  createProjectUpdate: async (projectId: string, input: NewProjectUpdate) => {
+    const body = new FormData();
+    body.set("autorNome", input.authorName);
+    body.set("texto", input.text);
+    if (input.image) body.set("imagem", input.image);
+    const item = await request<ApiProjectUpdate>(`/projetos/${projectId}/publicacoes`, {
+      method: "POST",
+      body,
+    });
+    return mapProjectUpdate(item);
+  },
+  projectImageUrl: (imageId: string) => `${API_BASE_URL}/publicacoes/${imageId}/imagem`,
+  projectCoverUrl: (imageId: string) => `${API_BASE_URL}/projetos/capas/${imageId}`,
   createDemand: async (input: NewDemand) => {
     const item = await request<ApiDemand>("/demandas", {
       method: "POST",
@@ -306,16 +475,37 @@ export const api = {
     return mapDemand(item);
   },
   createProject: async (input: NewProject) => {
+    const body = new FormData();
+    body.set("projeto", new Blob([JSON.stringify({
+      iesId: Number(input.iesId),
+      titulo: input.title,
+      descricao: input.description,
+      areaId: input.areaId,
+      tipoAtividadeId: input.activityTypeId,
+      objetivos: input.goals,
+      metodologia: input.methodology,
+      equipeResponsavel: input.team,
+      recursosDisponiveis: input.resources,
+      publicoAlvo: input.audience,
+      vagasEscolas: input.schoolSlots,
+      cidadeId: input.cityId,
+      dataInicio: input.startDate,
+      dataFim: input.endDate,
+      coordenadorNome: input.coordinatorName,
+    })], { type: "application/json" }));
+    if (input.coverImage) body.set("imagemCapa", input.coverImage);
     const item = await request<ApiProject>("/projetos", {
       method: "POST",
-      body: JSON.stringify({
-        iesId: Number(input.iesId),
-        titulo: input.title,
-        descricao: input.description,
-        areaId: input.areaId,
-        tipoAtividadeId: input.activityTypeId,
-        coordenadorNome: input.coordinatorName,
-      }),
+      body,
+    });
+    return mapProject(item);
+  },
+  updateProjectCover: async (projectId: string, coverImage: File) => {
+    const body = new FormData();
+    body.set("imagemCapa", coverImage);
+    const item = await request<ApiProject>(`/projetos/${projectId}/capa`, {
+      method: "PATCH",
+      body,
     });
     return mapProject(item);
   },
