@@ -1,11 +1,11 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $envFile = Join-Path $projectRoot "infra\.env"
 $composeFile = Join-Path $projectRoot "infra\docker\docker-compose.yml"
 $migrationsPath = Join-Path $projectRoot "infra\db\migrations"
 
-foreach ($command in @("docker", "python", "node", "npm", "java", "powershell.exe")) {
+foreach ($command in @("docker", "python", "node", "npm.cmd", "java", "powershell.exe")) {
   if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
     throw "Comando obrigatório não encontrado: $command"
   }
@@ -54,7 +54,7 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host "Instalando dependências do frontend (npm install)..."
 Push-Location (Join-Path $projectRoot "frontend")
 try {
-  & npm install
+  & npm.cmd install
   if ($LASTEXITCODE -ne 0) {
     throw "A instalação das dependências do frontend falhou."
   }
@@ -66,16 +66,16 @@ Write-Host "Abrindo backend e frontend em terminais separados..."
 $backendProcess = Start-Process -FilePath "powershell.exe" -WorkingDirectory $projectRoot -ArgumentList @(
   "-NoExit",
   "-Command",
-  '"& .\backend\mvnw.cmd -f backend\pom.xml spring-boot:run"'
+  "& .\backend\mvnw.cmd -f backend\pom.xml spring-boot:run"
 ) -PassThru
 $frontendProcess = Start-Process -FilePath "powershell.exe" -WorkingDirectory (Join-Path $projectRoot "frontend") -ArgumentList @(
   "-NoExit",
   "-Command",
-  '"npm run dev -- --host 127.0.0.1"'
+  "npm.cmd run dev -- --host"
 ) -PassThru
 
 Write-Host ""
 Write-Host "Ambiente iniciado."
-Write-Host "Frontend: http://localhost:5173"
-Write-Host "Backend:  http://localhost:8080/api"
+Write-Host "Frontend: http://localhost:5173 (ou http://127.0.0.1:5173)"
+Write-Host "Backend:  http://localhost:8080/api/escolas"
 Write-Host "Terminais dos processos: backend PID $($backendProcess.Id), frontend PID $($frontendProcess.Id)"
