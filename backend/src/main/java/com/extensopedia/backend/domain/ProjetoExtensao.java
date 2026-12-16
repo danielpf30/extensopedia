@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 @Entity
 @Table(name = "projetos_extensao")
@@ -34,6 +35,15 @@ public class ProjetoExtensao {
   @Column(columnDefinition = "TEXT")
   private String objetivos;
 
+  @Column(columnDefinition = "TEXT")
+  private String metodologia;
+
+  @Column(name = "equipe_responsavel", columnDefinition = "TEXT")
+  private String equipeResponsavel;
+
+  @Column(name = "recursos_disponiveis", columnDefinition = "TEXT")
+  private String recursosDisponiveis;
+
   @Column(name = "publico_alvo")
   private String publicoAlvo;
 
@@ -58,6 +68,12 @@ public class ProjetoExtensao {
 
   @Column(name = "coordenador_telefone")
   private String coordenadorTelefone;
+
+  @Column(name = "imagem_capa_id", unique = true)
+  private UUID imagemCapaId;
+
+  @Column(name = "imagem_capa_tipo", length = 32)
+  private String imagemCapaTipo;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "status_id", nullable = false)
@@ -89,6 +105,12 @@ public class ProjetoExtensao {
   public void setTipoAtividade(TipoAtividade tipoAtividade) { this.tipoAtividade = tipoAtividade; }
   public String getObjetivos() { return objetivos; }
   public void setObjetivos(String objetivos) { this.objetivos = objetivos; }
+  public String getMetodologia() { return metodologia; }
+  public void setMetodologia(String metodologia) { this.metodologia = metodologia; }
+  public String getEquipeResponsavel() { return equipeResponsavel; }
+  public void setEquipeResponsavel(String equipeResponsavel) { this.equipeResponsavel = equipeResponsavel; }
+  public String getRecursosDisponiveis() { return recursosDisponiveis; }
+  public void setRecursosDisponiveis(String recursosDisponiveis) { this.recursosDisponiveis = recursosDisponiveis; }
   public String getPublicoAlvo() { return publicoAlvo; }
   public void setPublicoAlvo(String publicoAlvo) { this.publicoAlvo = publicoAlvo; }
   public Integer getVagasEscolas() { return vagasEscolas; }
@@ -105,6 +127,10 @@ public class ProjetoExtensao {
   public void setCoordenadorEmail(String coordenadorEmail) { this.coordenadorEmail = coordenadorEmail; }
   public String getCoordenadorTelefone() { return coordenadorTelefone; }
   public void setCoordenadorTelefone(String coordenadorTelefone) { this.coordenadorTelefone = coordenadorTelefone; }
+  public UUID getImagemCapaId() { return imagemCapaId; }
+  public void setImagemCapaId(UUID imagemCapaId) { this.imagemCapaId = imagemCapaId; }
+  public String getImagemCapaTipo() { return imagemCapaTipo; }
+  public void setImagemCapaTipo(String imagemCapaTipo) { this.imagemCapaTipo = imagemCapaTipo; }
   public StatusProjeto getStatus() { return status; }
   public void setStatus(StatusProjeto status) { this.status = status; }
   public OffsetDateTime getCriadoEm() { return criadoEm; }
