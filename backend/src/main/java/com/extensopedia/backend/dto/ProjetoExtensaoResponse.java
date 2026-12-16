@@ -5,6 +5,7 @@ import com.extensopedia.backend.domain.ProjetoExtensao;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 public record ProjetoExtensaoResponse(
   Long id,
@@ -18,6 +19,9 @@ public record ProjetoExtensaoResponse(
   Short tipoAtividadeId,
   String tipoAtividadeNome,
   String objetivos,
+  String metodologia,
+  String equipeResponsavel,
+  String recursosDisponiveis,
   String publicoAlvo,
   Integer vagasEscolas,
   Integer cidadeId,
@@ -28,6 +32,7 @@ public record ProjetoExtensaoResponse(
   String coordenadorNome,
   String coordenadorEmail,
   String coordenadorTelefone,
+  UUID imagemCapaId,
   String statusCodigo,
   String statusNome,
   OffsetDateTime criadoEm,
@@ -50,6 +55,9 @@ public record ProjetoExtensaoResponse(
       projeto.getTipoAtividade().getId(),
       projeto.getTipoAtividade().getNome(),
       projeto.getObjetivos(),
+      projeto.getMetodologia(),
+      projeto.getEquipeResponsavel(),
+      projeto.getRecursosDisponiveis(),
       projeto.getPublicoAlvo(),
       projeto.getVagasEscolas(),
       cidadeAtuacao.getId(),
@@ -60,6 +68,7 @@ public record ProjetoExtensaoResponse(
       projeto.getCoordenadorNome(),
       projeto.getCoordenadorEmail(),
       projeto.getCoordenadorTelefone(),
+      projeto.getImagemCapaId(),
       projeto.getStatus().getCodigo(),
       projeto.getStatus().getNome(),
       projeto.getCriadoEm(),
