@@ -9,6 +9,15 @@
       content="Conectando escolas públicas a projetos de extensão universitária."
     />
     <title>Extensopedia</title>
+    <script>
+      (() => {
+        const savedTheme = localStorage.getItem("extensopedia-theme");
+        const theme = savedTheme === "light" || savedTheme === "dark"
+          ? savedTheme
+          : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
