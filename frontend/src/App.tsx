@@ -41,7 +41,12 @@ function useLoad<T>(loader: () => Promise<T>, dependencies: unknown[] = []) {
 
 type DemoProfile = { institution: Institution; type: "school" | "ies" };
 
-function Header(props: { selectedProfile: DemoProfile | null; onSelectProfile: (profile: DemoProfile) => void }) {
+function Header(props: {
+  selectedProfile: DemoProfile | null;
+  onSelectProfile: (profile: DemoProfile) => void;
+  theme: "light" | "dark";
+  onToggleTheme: (origin: { x: number; y: number }) => void;
+}) {
   const navigate = useNavigate();
   const profileMenu = useRef<HTMLDetailsElement>(null);
   const profiles = useLoad(async () => {
@@ -72,6 +77,22 @@ function Header(props: { selectedProfile: DemoProfile | null; onSelectProfile: (
           <NavLink to="/escola">Área da Escola</NavLink>
           <NavLink to="/ies">Área da IES</NavLink>
         </nav>
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label={props.theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
+          title={props.theme === "dark" ? "Modo claro" : "Modo escuro"}
+          aria-pressed={props.theme === "dark"}
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            props.onToggleTheme({
+              x: rect.left + rect.width / 2,
+              y: rect.top + rect.height / 2,
+            });
+          }}
+        >
+          <span aria-hidden="true">{props.theme === "dark" ? "☀" : "☾"}</span>
+        </button>
         <details className="profile-menu" ref={profileMenu}>
           <summary className="profile-trigger">
             <span className="profile-trigger-icon" aria-hidden="true">◉</span>
@@ -111,9 +132,50 @@ function Header(props: { selectedProfile: DemoProfile | null; onSelectProfile: (
 
 function App() {
   const [selectedProfile, setSelectedProfile] = useState<DemoProfile | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    const savedTheme = localStorage.getItem("extensopedia-theme");
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
+
+  const toggleTheme = (origin: { x: number; y: number }) => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    const root = document.documentElement;
+    const radius = Math.hypot(
+      Math.max(origin.x, window.innerWidth - origin.x),
+      Math.max(origin.y, window.innerHeight - origin.y),
+    );
+
+    root.style.setProperty("--theme-x", `${origin.x}px`);
+    root.style.setProperty("--theme-y", `${origin.y}px`);
+    root.style.setProperty("--theme-radius", `${radius}px`);
+
+    const applyTheme = () => {
+      root.dataset.theme = nextTheme;
+      localStorage.setItem("extensopedia-theme", nextTheme);
+      setTheme(nextTheme);
+    };
+
+    if ("startViewTransition" in document) {
+      document.startViewTransition(applyTheme);
+    } else {
+      applyTheme();
+    }
+  };
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("extensopedia-theme", theme);
+  }, [theme]);
+
   return (
     <>
-      <Header selectedProfile={selectedProfile} onSelectProfile={setSelectedProfile} />
+      <Header
+        selectedProfile={selectedProfile}
+        onSelectProfile={setSelectedProfile}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
       <main>
         <Routes>
           <Route path="/" element={<Home profile={selectedProfile} />} />
